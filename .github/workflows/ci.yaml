@@ -20,17 +20,20 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixos-unstable
 
+      # TODO: Re-enable the attic cache (login step and --attic-cache orbi:cache below)
+      #       as soon as the attic server is running again.
       # https://nix.dev/guides/recipes/continuous-integration-github-actions
-      - name: login attic
-        run: |
-          nix-shell -p attic-client --run "attic login orbi ${{ vars.ATTIC_ENDPOINT }} ${{ secrets.ATTIC_TOKEN }}"
+      # - name: login attic
+      #   run: |
+      #     nix-shell -p attic-client --run "attic login orbi ${{ vars.ATTIC_ENDPOINT }} ${{ secrets.ATTIC_TOKEN }}"
 
       - name: update nix flakes
         run: nix flake update
 
       - name: nix build
         run: |
-          nix-shell -p nix-fast-build --run "nix-fast-build --no-nom -j 1 --no-link --attic-cache orbi:cache"
+          # TODO: Add "--attic-cache orbi:cache" again as soon as attic is running again.
+          nix-shell -p nix-fast-build --run "nix-fast-build --no-nom -j 1 --no-link"
 
       - name: commit & push
         run: |
